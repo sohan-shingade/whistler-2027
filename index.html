@@ -1,0 +1,348 @@
+<!doctype html>
+<html><head>
+<meta charset="utf-8">
+<title>Whistler for 10 · Jan 8, 2027</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<script>
+window.shift={load:async k=>JSON.parse(localStorage.getItem('wh_'+k)||'null'),save:async(k,v)=>localStorage.setItem('wh_'+k,JSON.stringify(v)),haptic(){},bar(){}};
+</script>
+<script src="homes.js"></script>
+<script src="split.js"></script>
+<script src="other.js"></script>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: #0a0a0c; color: #f4f4f6; font-family: -apple-system, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  body { padding: calc(env(safe-area-inset-top) + 14px) 0 40px; max-width: 560px; margin: 0 auto; }
+  header { padding: 4px 20px 6px; }
+  h1 { font-size: 32px; letter-spacing: -0.02em; margin: 0; font-weight: 800; }
+  .sub { color: #8e8e96; font-size: 15px; margin: 6px 0 0; line-height: 1.45; }
+  h2 { font-size: 20px; font-weight: 750; margin: 24px 20px 12px; letter-spacing: -0.01em; }
+  .picks { display: flex; gap: 12px; overflow-x: auto; padding: 0 20px 4px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .picks::-webkit-scrollbar, .ph::-webkit-scrollbar, .chips::-webkit-scrollbar { display: none; }
+  .pick { flex: none; width: 74%; scroll-snap-align: center; border-radius: 20px; overflow: hidden; background: #16161a; position: relative; }
+  .pick img { width: 100%; height: 170px; object-fit: cover; display: block; }
+  .pick .lab { position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,.65); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: #fff; font-size: 12px; font-weight: 750; padding: 6px 10px; border-radius: 999px; }
+  .pick .b { padding: 12px 14px 14px; }
+  .pick .t { font-size: 15px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pick .m { color: #9a9aa2; font-size: 13px; margin-top: 4px; display: flex; justify-content: space-between; }
+  .pick .m b { color: #5fe08a; font-size: 15px; }
+  .seg { display: flex; gap: 8px; padding: 12px 20px 0; }
+  .seg button { flex: 1; border: 0; padding: 12px 0; border-radius: 14px; background: #1b1b20; color: #d0d0d6; font-size: 15px; font-weight: 750; line-height: 1.25; }
+  .seg button small { display: block; font-size: 12px; font-weight: 600; opacity: .7; }
+  .seg button.on { background: #2f6bff; color: #fff; }
+  .bar { padding: 4px 0 6px; margin-top: 14px; }
+  .chips { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; padding: 0 16px; scrollbar-width: none; }
+  .chips.collapsed { flex-wrap: nowrap; overflow-x: auto; }
+  .chips button { flex: none; border: 0; padding: 10px 13px; border-radius: 999px; background: #1b1b20; color: #d0d0d6; font-size: 14px; font-weight: 650; }
+  .chips button i { font-style: normal; opacity: .55; margin-left: 4px; font-weight: 600; }
+  .chips button.on { background: #f4f4f6; color: #0a0a0c; }
+  .chips button.zero { opacity: .35; }
+  .tools { display: flex; gap: 4px; padding: 4px 16px 0; overflow-x: auto; white-space: nowrap; scrollbar-width: none; align-items: center; color: #77777f; font-size: 13px; }
+  .tools button { border: 0; background: none; color: #77777f; font-size: 14px; font-weight: 650; padding: 6px 8px; border-radius: 8px; }
+  .tools button.on { color: #fff; background: #1f1f25; }
+  .count { margin-left: auto; color: #d0d0d6; font-weight: 650; }
+  .price { display: flex; align-items: center; gap: 12px; padding: 6px 20px 0; color: #d0d0d6; font-size: 14px; font-weight: 650; }
+  .price input { flex: 1; accent-color: #5fe08a; height: 32px; }
+  .price span { min-width: 120px; text-align: right; }
+  .card { margin: 16px 16px 0; border-radius: 22px; overflow: hidden; background: #141418; }
+  .phw { position: relative; }
+  .ph { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .ph img { flex: none; width: 100%; height: 250px; object-fit: cover; scroll-snap-align: start; background: #1e1e23; }
+  .ov { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; pointer-events: none; }
+  .pill { background: rgba(255,255,255,.94); color: #111; font-size: 12px; font-weight: 750; padding: 6px 10px; border-radius: 999px; align-self: flex-start; }
+  .pill.tub { background: #64d2ff; }
+  .heart { pointer-events: auto; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(0,0,0,.45); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); color: #fff; font-size: 20px; display: grid; place-items: center; }
+  .heart.on { color: #ff375f; background: rgba(255,255,255,.95); }
+  .cnt { position: absolute; bottom: 10px; right: 12px; background: rgba(0,0,0,.6); color: #fff; font-size: 12px; font-weight: 650; padding: 4px 9px; border-radius: 999px; }
+  .body { padding: 14px 16px 16px; }
+  .row { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+  .tt { font-size: 17px; font-weight: 700; line-height: 1.3; }
+  .nm { color: #8e8e96; font-size: 13px; margin-top: 3px; }
+  .pp { text-align: right; flex: none; }
+  .pp b { display: block; font-size: 22px; font-weight: 800; color: #5fe08a; letter-spacing: -0.01em; }
+  .pp span { display: block; color: #8e8e96; font-size: 12px; }
+  .pp s { color: #66666e; font-size: 12px; }
+  .facts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .f { background: #1f1f25; color: #d6d6dc; font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 10px; }
+  .f.star { color: #ffd60a; } .f.tub { color: #64d2ff; } .f.near { color: #5fe08a; } .f.warn { color: #ffb340; background: #2a2010; }
+  .go { display: block; margin-top: 14px; text-align: center; background: #ff385c; color: #fff; text-decoration: none; font-size: 16px; font-weight: 700; padding: 14px 0; border-radius: 14px; }
+  .empty { color: #8e8e96; text-align: center; padding: 40px 20px; font-size: 15px; }
+  .foot { color: #66666e; font-size: 12px; line-height: 1.5; padding: 22px 22px 0; }
+  .lbl { color: #8e8e96; font-size: 13px; font-weight: 650; padding: 16px 20px 0; text-transform: uppercase; letter-spacing: .06em; }
+  .pair { margin: 16px 16px 0; border-radius: 22px; overflow: hidden; background: #141418; }
+  .ph2 { display: flex; gap: 2px; }
+  .ph2 .ph { flex: 1; width: 50%; }
+  .ph2 .ph img { height: 170px; }
+  .ph2 .phw { flex: 1; min-width: 0; }
+  .ptop { display: flex; justify-content: space-between; align-items: flex-end; padding: 14px 16px 4px; }
+  .ptop .w { font-size: 15px; font-weight: 750; color: #5fe08a; }
+  .ptop .pp b { font-size: 24px; }
+  .half { padding: 12px 16px; border-top: 1px solid #222228; }
+  .half .tt { font-size: 15px; }
+  .half .grp { font-size: 12px; font-weight: 800; color: #64d2ff; text-transform: uppercase; letter-spacing: .05em; }
+  .half .go { margin-top: 10px; padding: 11px 0; font-size: 15px; }
+</style>
+</head><body>
+<header>
+  <h1>Whistler housing</h1>
+  <p class="sub">10 people · check in Fri Jan 8, 2027<br><span id="hdr"></span></p>
+</header>
+<div class="seg" id="mode"></div>
+<div class="lbl">Stay</div>
+<div class="seg" id="nights"></div>
+
+<div id="one">
+<h2>Top picks</h2>
+<div class="picks" id="picks"></div>
+
+<div class="bar">
+  <div class="chips" id="chips"></div>
+  <div class="price"><input type="range" id="cap" min="100" max="1000" step="10"><span id="capl"></span></div>
+  <div class="tools" id="tools"></div>
+</div>
+<div id="list"></div>
+<p class="foot">Live Airbnb search for 10 guests, pulled Dec 10, for these exact dates. Prices are USD totals with Airbnb fees included; BC/Whistler lodging taxes (~16–18%) are extra. "Each" = total ÷ 10. Amenities (hot tub, sauna, ski-in/out…) come from each listing's own amenity list. Only 8 places take 10 people for just Fri–Sun; the rest need a 3rd night.</p>
+</div>
+<div id="other" style="display:none"><div id="list3"></div>
+  <p class="foot">Other sites for all 10, same dates, checked Dec 10: Booking.com, Expedia, Vrbo, Vacasa, Tantalus direct. Most are 2–3 condo units in the same building. Totals include tax (Expedia shows it; Booking.com tax added from the page or estimated, see each note). Vrbo had only 6 places for 10, cheapest $3,440. Whistler Premier's own site blocked the check.</p></div>
+<div id="two" style="display:none">
+  <div class="bar">
+    <div class="chips" id="chips2"></div>
+    <div class="price"><input type="range" id="cap2" min="100" max="1000" step="10"><span id="capl2"></span></div>
+    <div class="tools" id="tools2"></div>
+  </div>
+  <div id="list2"></div>
+  <p class="foot">Live Airbnb searches for 4 guests and for 6 guests, pulled Dec 10, same dates. Each pair = one place that sleeps 6+ and one that sleeps 4+, close together. Walk times are rough: Airbnb moves map pins up to ~150 m for privacy, so check the real addresses after booking-inquiry. "Each" is shown per group (house ÷ its group) and for everyone (both ÷ 10). USD with Airbnb fees; BC lodging taxes (~16–18%) extra.</p>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const money = x => '$' + Math.round(x).toLocaleString();
+const N = 10;
+let st = { nights: 2, on: ['tub'], s: 'price', cap: 1000, saved: [] };
+const has = t => h => h.tags.includes(t);
+const FILTERS = [
+  ['saved', '♥ Saved', h => st.saved.includes(h.id)],
+  ['tub', 'Hot tub', has('tub')],
+  ['skiin', 'Ski-in/out', has('skiin')],
+  ['near', 'Under 1 mi to lifts', h => h.mi <= 1],
+  ['sauna', 'Sauna', has('sauna')],
+  ['r48', '★ 4.8+', h => (h.r || 0) >= 4.8],
+  ['fav', 'Guest favorite', h => h.fav],
+  ['br5', '5+ bedrooms', h => h.br >= 5],
+  ['sleep12', 'Sleeps 12+', h => (h.cap || 0) >= 12],
+  ['view', 'Mountain view', has('view')],
+  ['firepit', 'Fire pit', has('firepit')],
+  ['game', 'Game room', has('game')],
+  ['ev', 'EV charger', has('ev')],
+  ['gym', 'Gym', has('gym')],
+  ['pool', 'Pool', has('pool')],
+];
+const night = h => st.nights == 'any' ? (h.p[2] ? 2 : 3) : st.nights;
+const inStay = h => st.nights == 'any' || !!h.p[st.nights];
+const price = h => h.p[night(h)];
+const pp = h => price(h).total / N;
+const match = (on, h) => inStay(h) && pp(h) <= st.cap && on.every(k => FILTERS.find(f => f[0] == k)[2](h));
+const byP = (a, b) => pp(a) - pp(b);
+const SORTS = [['price', 'Cheapest', byP], ['rating', 'Top rated', (a, b) => (b.r || 0) - (a.r || 0) || b.n - a.n],
+  ['near', 'Closest to lifts', (a, b) => a.mi - b.mi || byP(a, b)], ['big', 'Most bedrooms', (a, b) => b.br - a.br || byP(a, b)]];
+const url = h => `https://www.airbnb.com/rooms/${h.id}?check_in=2027-01-08&check_out=${price(h).out}&adults=${N}`;
+
+function picks() {
+  const ok = HOMES.filter(inStay), tub = ok.filter(has('tub'));
+  const first = (arr, f) => arr.slice().sort(f)[0];
+  return [
+    ['Cheapest with hot tub', first(tub, byP)],
+    ['Best rated with hot tub', first(tub.filter(h => h.n >= 5), (a, b) => b.r - a.r || byP(a, b))],
+    ['Ski-in/out + hot tub', first(tub.filter(has('skiin')), byP)],
+    ['Cheapest overall', first(ok, byP)],
+  ].filter((p, i, a) => p[1] && a.findIndex(q => q[1] && q[1].id == p[1].id) == i);
+}
+function card(h) {
+  const on = st.saved.includes(h.id), p = price(h), nn = night(h);
+  const ph = `<div class="ph" data-ph="${h.id}">${h.ph.map((u, i) => `<img src="${u}" ${i ? 'loading="lazy"' : ''} referrerpolicy="no-referrer">`).join('')}</div>`;
+  const other = nn == 2 && h.p[3] ? ` · 3 nights ${money(h.p[3].total / N)}` : '';
+  return `<div class="card" id="h${h.id}">
+    <div class="phw">${ph}
+      <div class="ov">${h.tags.includes('tub') ? '<span class="pill tub">Hot tub</span>' : '<span></span>'}<button class="heart ${on ? 'on' : ''}" data-save="${h.id}">${on ? '♥' : '♡'}</button></div>
+      <div class="cnt" id="c${h.id}">1/${h.ph.length}</div></div>
+    <div class="body">
+      <div class="row"><div><div class="tt">${h.name}</div><div class="nm">${h.sub ? h.sub + ' · ' : ''}${h.kind}</div></div>
+        <div class="pp"><b>${money(pp(h))}</b><span>each · ${money(p.total)} total</span><span>${nn} nights${p.orig ? ` · <s>${money(p.orig)}</s>` : ''}${other}</span></div></div>
+      <div class="facts">
+        ${h.r ? `<span class="f star">★ ${h.r} (${h.n})</span>` : '<span class="f star">★ New</span>'}
+        ${h.fav ? '<span class="f star">Guest favorite</span>' : ''}
+        ${h.cap ? `<span class="f">Sleeps ${h.cap}</span>` : ''}
+        <span class="f near">${h.mi} mi to ${h.near}</span>
+        <span class="f">${h.br} BR${h.beds ? ' · ' + h.beds + ' beds' : ''}${h.ba ? ' · ' + h.ba : ''}</span>
+        ${h.tags.includes('tub') ? '<span class="f tub">Hot tub</span>' : ''}
+        ${h.tags.includes('skiin') ? '<span class="f tub">Ski-in/out</span>' : ''}
+        ${h.tags.includes('sauna') ? '<span class="f">Sauna</span>' : ''}
+        ${h.tags.includes('game') ? '<span class="f">Game room</span>' : ''}
+        ${h.tags.includes('view') ? '<span class="f">Mountain view</span>' : ''}
+        ${nn == 3 ? '<span class="f warn">Needs 3 nights (Fri–Mon)</span>' : ''}
+      </div>
+      <a class="go" href="${url(h)}" target="_blank">View on Airbnb</a>
+    </div></div>`;
+}
+function render() {
+  const n2 = HOMES.filter(h => h.p[2]).length, n3 = HOMES.filter(h => h.p[3]).length;
+  $('#nights').innerHTML = [[2, 'Fri–Sun', n2], [3, 'Fri–Mon', n3], ['any', 'Either', HOMES.length]]
+    .map(([k, l, c]) => `<button class="${st.nights == k ? 'on' : ''}" data-n="${k}">${l}<small>${c} places</small></button>`).join('');
+  const list = HOMES.filter(h => match(st.on, h)).sort(SORTS.find(s => s[0] == st.s)[2]);
+  $('#hdr').textContent = `${list.length} match your filters` + (list.length ? ` · ${money(Math.min(...list.map(pp)))}–${money(Math.max(...list.map(pp)))} each` : '');
+  $('#picks').innerHTML = picks().map(([lab, h]) => `<div class="pick" data-jump="${h.id}"><img src="${h.ph[0]}" referrerpolicy="no-referrer"><span class="lab">${lab}</span>
+    <div class="b"><div class="t">${h.name}</div><div class="m"><span>${h.r ? '★ ' + h.r + ' (' + h.n + ')' : 'New'} · ${night(h)} nights</span><b>${money(pp(h))} each</b></div></div></div>`).join('');
+  // Each chip shows how many places you'd get if you tapped it now.
+  $('#chips').innerHTML = FILTERS.map(([k, l]) => {
+    const on = st.on.includes(k);
+    const c = HOMES.filter(h => match(on ? st.on.filter(x => x != k) : [...st.on, k], h)).length;
+    const lab = k == 'saved' ? `♥ Saved` : l;
+    return `<button class="${on ? 'on' : ''} ${!on && !c ? 'zero' : ''}" data-f="${k}">${lab}<i>${c}</i></button>`;
+  }).join('');
+  $('#cap').value = st.cap;
+  $('#capl').textContent = st.cap >= 1000 ? 'Any price' : `Up to ${money(st.cap)} each`;
+  $('#tools').innerHTML = SORTS.map(([k, l]) => `<button class="${st.s == k ? 'on' : ''}" data-s="${k}">${l}</button>`).join('')
+    + (st.on.length ? `<button data-clear>Clear</button>` : '') + `<span class="count">${list.length}</span>`;
+  $('#list').innerHTML = list.length ? list.map(card).join('')
+    : `<div class="empty">${st.on.includes('saved') ? 'Tap ♡ on a place to save it.' : 'Nothing matches. Turn a filter off (the numbers show what each one leaves).'}</div>`;
+}
+const keep = () => shift.save('view', { nights: st.nights, on: st.on, s: st.s, cap: st.cap });
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-n],[data-f],[data-s],[data-save],[data-jump],[data-clear]'); if (!t) return;
+  shift.haptic();
+  if (t.dataset.n) st.nights = t.dataset.n == 'any' ? 'any' : +t.dataset.n;
+  if (t.dataset.f) { const k = t.dataset.f; st.on = st.on.includes(k) ? st.on.filter(x => x != k) : [...st.on, k]; }
+  if (t.dataset.s) st.s = t.dataset.s;
+  if (t.dataset.clear != null) { st.on = []; st.cap = 1000; }
+  if (t.dataset.save) { const id = t.dataset.save; st.saved = st.saved.includes(id) ? st.saved.filter(x => x != id) : [...st.saved, id]; shift.save('saved', st.saved); }
+  if (t.dataset.jump) { st.on = []; st.cap = 1000; if (!inStay(HOMES.find(h => h.id == t.dataset.jump))) st.nights = 'any'; }
+  const y = scrollY; render(); keep();
+  if (t.dataset.jump) document.getElementById('h' + t.dataset.jump).scrollIntoView({ behavior: 'smooth', block: 'start' }); else scrollTo(0, y);
+});
+$('#cap').addEventListener('input', e => { st.cap = +e.target.value; const y = scrollY; render(); scrollTo(0, y); });
+$('#cap').addEventListener('change', keep);
+document.addEventListener('scroll', e => {
+  const el = e.target; if (!el.dataset || !el.dataset.ph) return;
+  const c = document.getElementById('c' + el.dataset.ph); if (c) c.textContent = `${Math.round(el.scrollLeft / el.clientWidth) + 1}/${el.children.length}`;
+}, true);
+
+// ---------- Two houses (a group of 6 + a group of 4) ----------
+const st2 = { on: ['tub1', 'walk10'], s: 'price', cap: 1000 };
+const dist = (a, b) => { const R = 3958.8, r = Math.PI / 180, dl = (b.lat - a.lat) * r, dn = (b.lng - a.lng) * r;
+  return 2 * R * Math.asin(Math.sqrt(Math.sin(dl / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dn / 2) ** 2)); };
+const walk = d => Math.max(1, Math.round(d * 1.3 / 3 * 60)); // street factor 1.3, 3 mph
+let PAIRS = [];
+function buildPairs() {
+  PAIRS = [];
+  const nn = st.nights;
+  const ok = SPLIT.filter(h => nn == 'any' || h.p[nn]);
+  const nightOf = (a, b) => nn != 'any' ? nn : (a.p[2] && b.p[2] ? 2 : (a.p[3] && b.p[3] ? 3 : 0));
+  for (const big of ok) if (big.cap >= 6) for (const sm of ok) {
+    if (sm.id == big.id || sm.cap < 4) continue;
+    if (sm.cap >= 6 && sm.id < big.id && big.cap >= 6 && PAIRS.some(p => p.big.id == sm.id && p.sm.id == big.id)) continue;
+    const d = dist(big, sm); if (d > 0.6) continue;
+    const n = nightOf(big, sm); if (!n) continue;
+    const tot = big.p[n].total + sm.p[n].total;
+    PAIRS.push({ big, sm, d, w: walk(d), n, tot, pp: tot / N, ppB: big.p[n].total / 6, ppS: sm.p[n].total / 4 });
+  }
+  // same unordered pair only once: keep the cheaper-for-everyone orientation
+  const seen = new Set();
+  PAIRS = PAIRS.sort((a, b) => a.tot - b.tot).filter(p => { const k = [p.big.id, p.sm.id].sort().join(); if (seen.has(k)) return false; seen.add(k); return true; });
+}
+const both = t => p => p.big.tags.includes(t) && p.sm.tags.includes(t);
+const either = t => p => p.big.tags.includes(t) || p.sm.tags.includes(t);
+const F2 = [
+  ['tub1', 'Hot tub (6-house)', p => p.big.tags.includes('tub')],
+  ['ptub', 'Private hot tub (6-house)', p => p.big.tags.includes('ptub')],
+  ['tub2', 'Hot tub (both)', both('tub')],
+  ['walk5', '≤5 min walk apart', p => p.w <= 5],
+  ['walk10', '≤10 min walk apart', p => p.w <= 10],
+  ['same', 'Same complex', p => p.d <= 0.06],
+  ['near', 'Both under 1 mi to lifts', p => p.big.mi <= 1 && p.sm.mi <= 1],
+  ['skiin', 'Ski-in/out (either)', either('skiin')],
+  ['r48', '★ 4.8+ (both)', p => (p.big.r || 0) >= 4.8 && (p.sm.r || 0) >= 4.8],
+  ['sauna', 'Sauna (either)', either('sauna')],
+  ['game', 'Game room (either)', either('game')],
+];
+const match2 = (on, p) => p.pp <= st2.cap && on.every(k => F2.find(f => f[0] == k)[2](p));
+const SORTS2 = [['price', 'Cheapest', (a, b) => a.tot - b.tot], ['close', 'Closest together', (a, b) => a.d - b.d || a.tot - b.tot],
+  ['rating', 'Top rated', (a, b) => ((b.big.r || 0) + (b.sm.r || 0)) - ((a.big.r || 0) + (a.sm.r || 0)) || a.tot - b.tot],
+  ['lifts', 'Closest to lifts', (a, b) => (a.big.mi + a.sm.mi) - (b.big.mi + b.sm.mi) || a.tot - b.tot]];
+const url2 = (h, n, g) => `https://www.airbnb.com/rooms/${h.id}?check_in=2027-01-08&check_out=${h.p[n].out}&adults=${g}`;
+function half(h, g, n, i) {
+  const t = h.tags;
+  return `<div class="half"><div class="grp">Group of ${g} · ${money(h.p[n].total / g)} each · ${money(h.p[n].total)} total</div>
+    <div class="tt" style="margin-top:4px">${h.name}</div><div class="nm">${h.sub ? h.sub + ' · ' : ''}${h.kind}</div>
+    <div class="facts">
+      ${h.r ? `<span class="f star">★ ${h.r} (${h.n})</span>` : '<span class="f star">★ New</span>'}
+      <span class="f">Sleeps ${h.cap}</span><span class="f">${h.br} BR${h.beds ? ' · ' + h.beds + ' beds' : ''}</span>
+      <span class="f near">${h.mi} mi to ${h.near}</span>
+      ${t.includes('tub') ? `<span class="f tub">${t.includes('ptub') ? 'Private hot tub' : 'Hot tub'}</span>` : ''}${t.includes('skiin') ? '<span class="f tub">Ski-in/out</span>' : ''}
+      ${t.includes('sauna') ? '<span class="f">Sauna</span>' : ''}${t.includes('game') ? '<span class="f">Game room</span>' : ''}
+    </div>
+    <a class="go" href="${url2(h, n, g)}" target="_blank">View ${i} on Airbnb</a></div>`;
+}
+function pairCard(p) {
+  const pics = h => `<div class="phw"><div class="ph">${h.ph.map((u, i) => `<img src="${u}" loading="lazy" referrerpolicy="no-referrer">`).join('')}</div>
+    ${h.tags.includes('tub') ? '<div class="ov"><span class="pill tub">Hot tub</span></div>' : ''}</div>`;
+  return `<div class="pair"><div class="ph2">${pics(p.big)}${pics(p.sm)}</div>
+    <div class="ptop"><div><div class="w">${p.d <= 0.06 ? 'Same complex' : '~' + p.w + ' min walk apart'}</div>
+      <div class="nm">${p.n} nights${p.n == 3 ? ' (Fri–Mon)' : ' (Fri–Sun)'}</div></div>
+      <div class="pp"><b>${money(p.pp)}</b><span>each, all 10 · ${money(p.tot)} total</span></div></div>
+    ${half(p.big, 6, p.n, 'the 6-person place')}${half(p.sm, 4, p.n, 'the 4-person place')}</div>`;
+}
+function render2() {
+  buildPairs();
+  const list = PAIRS.filter(p => match2(st2.on, p)).sort(SORTS2.find(s => s[0] == st2.s)[2]);
+  $('#hdr').textContent = `${list.length} house pairs match` + (list.length ? ` · ${money(Math.min(...list.map(p => p.pp)))}–${money(Math.max(...list.map(p => p.pp)))} each` : '');
+  $('#chips2').innerHTML = F2.map(([k, l]) => {
+    const on = st2.on.includes(k), c = PAIRS.filter(p => match2(on ? st2.on.filter(x => x != k) : [...st2.on, k], p)).length;
+    return `<button class="${on ? 'on' : ''} ${!on && !c ? 'zero' : ''}" data-f2="${k}">${l}<i>${c}</i></button>`;
+  }).join('');
+  $('#cap2').value = st2.cap;
+  $('#capl2').textContent = st2.cap >= 1000 ? 'Any price' : `Up to ${money(st2.cap)} each`;
+  $('#tools2').innerHTML = SORTS2.map(([k, l]) => `<button class="${st2.s == k ? 'on' : ''}" data-s2="${k}">${l}</button>`).join('')
+    + (st2.on.length ? `<button data-clear2>Clear</button>` : '') + `<span class="count">${list.length}</span>`;
+  $('#list2').innerHTML = list.length ? list.slice(0, 60).map(pairCard).join('') : '<div class="empty">Nothing matches. Turn a filter off (the numbers show what each one leaves).</div>';
+}
+let two = false, other = false;
+function render3() {
+  const L = OTHER.slice().sort((a, b) => a.total_usd - b.total_usd);
+  $('#hdr').textContent = `${L.length} options on other sites · ${money(L[0].total_usd / N)}–${money(L[L.length - 1].total_usd / N)} each`;
+  $('#list3').innerHTML = L.map(h => `<div class="card">
+    ${h.photos && h.photos.length ? `<div class="phw"><div class="ph">${h.photos.map(u => `<img src="${u}" loading="lazy" referrerpolicy="no-referrer">`).join('')}</div>${h.tub ? '<div class="ov"><span class="pill tub">Hot tub</span></div>' : ''}</div>` : ''}
+    <div class="body"><div class="row"><div><div class="tt">${h.name}</div><div class="nm">${h.source} · ${h.area || ''}</div></div>
+      <div class="pp"><b>${money(h.total_usd / N)}</b><span>each · ${money(h.total_usd)} total</span><span>2 nights${h.total_usd_3n ? ' · 3 nights ' + money(h.total_usd_3n / N) : ''}</span></div></div>
+      <div class="facts">${h.rating ? `<span class="f star">★ ${h.rating}</span>` : ''}${h.sleeps ? `<span class="f">Sleeps ${h.sleeps}</span>` : ''}${h.br ? `<span class="f">${h.br} BR</span>` : ''}
+        ${h.tub ? `<span class="f tub">${h.private_tub ? 'Private hot tub' : 'Hot tub'}</span>` : ''}${h.lifts ? `<span class="f near">${h.lifts}</span>` : ''}</div>
+      ${h.note ? `<div class="nm" style="margin-top:10px;line-height:1.45">${h.note}</div>` : ''}
+      <a class="go" href="${h.url}" target="_blank">View on ${h.source}</a></div></div>`).join('');
+}
+function show() {
+  const b = (k, on, l, s) => `<button class="${on ? 'on' : ''}" data-m="${k}">${l}<small>${s}</small></button>`;
+  $('#mode').innerHTML = b(1, !two && !other, 'One house', 'Airbnb, all 10') + b(2, two, 'Two houses', '6 + 4 close by') + b(3, other, 'Other sites', 'Booking, Expedia');
+  $('#one').style.display = two || other ? 'none' : ''; $('#two').style.display = two ? '' : 'none'; $('#other').style.display = other ? '' : 'none';
+  $('#nights').style.display = other ? 'none' : ''; document.querySelectorAll('.lbl')[0].style.display = other ? 'none' : '';
+  render(); if (two) render2(); if (other) render3();
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-m],[data-f2],[data-s2],[data-clear2],[data-n]'); if (!t) return;
+  if (t.dataset.m) { shift.haptic(); two = t.dataset.m == '2'; other = t.dataset.m == '3'; shift.save('two', two); shift.save('other', other); show(); return; }
+  if (t.dataset.n) { if (two) setTimeout(() => { const y = scrollY; render2(); scrollTo(0, y); }); return; }
+  shift.haptic();
+  if (t.dataset.f2) { const k = t.dataset.f2; st2.on = st2.on.includes(k) ? st2.on.filter(x => x != k) : [...st2.on, k]; }
+  if (t.dataset.s2) st2.s = t.dataset.s2;
+  if (t.dataset.clear2 != null) { st2.on = []; st2.cap = 1000; }
+  const y = scrollY; render2(); scrollTo(0, y); shift.save('view2', st2);
+});
+$('#cap2').addEventListener('input', e => { st2.cap = +e.target.value; const y = scrollY; render2(); scrollTo(0, y); });
+$('#cap2').addEventListener('change', () => shift.save('view2', st2));
+(async () => {
+  try { two = !!(await shift.load('two')); other = !!(await shift.load('other')); if (other) two = false; const v2 = await shift.load('view2'); if (v2 && v2.on) Object.assign(st2, v2); } catch (e) {}
+  try { st.saved = (await shift.load('saved')) || []; const v = await shift.load('view'); if (v && v.on) Object.assign(st, v); } catch (e) {}
+  st.saved = st.saved.filter(id => HOMES.some(h => h.id == id));
+  show();
+})();
+</script>
+</body></html>
